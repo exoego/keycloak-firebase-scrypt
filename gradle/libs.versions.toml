@@ -15,7 +15,7 @@ bcprov = { module = "org.bouncycastle:bcprov-jdk18on" }
 
 # Not used directly. useJUnitJupiter takes only the version, and Renovate needs a library to find it.
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
-testcontainers-keycloak = { module = "com.github.dasniko:testcontainers-keycloak", version = "4.4.0" }
+testcontainers-keycloak = { module = "com.github.dasniko:testcontainers-keycloak", version = "4.4.1" }
 slf4j-simple = { module = "org.slf4j:slf4j-simple", version = "2.0.20" }
 
 [bundles]
