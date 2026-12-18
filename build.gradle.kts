@@ -5,6 +5,7 @@ plugins {
     jacoco
     `java-test-fixtures`
     alias(libs.plugins.nexus.publish)
+    alias(libs.plugins.jmh)
 }
 
 group = "net.exoego"
@@ -32,6 +33,21 @@ dependencies {
     testImplementation(platform(libs.keycloak.parent))
     testImplementation(libs.bundles.keycloak.provided)
     testImplementation(libs.bcprov)
+    // Keycloak provides these at runtime, so the benchmarks need them on their classpath.
+    jmhImplementation(platform(libs.keycloak.parent))
+    jmhImplementation(libs.bundles.keycloak.provided)
+    jmhImplementation(testFixtures(project()))
+}
+
+// Run with CodSpeed: codspeed run --mode walltime -- ./gradlew jmh
+jmh {
+    warmupIterations.set(2)
+    warmup.set("1s")
+    iterations.set(3)
+    timeOnIteration.set("1s")
+    fork.set(3)
+    // A GC between iterations keeps a pause from the previous iteration out of the measurement.
+    forceGC.set(true)
 }
 
 tasks.withType<Jar>().configureEach {

@@ -1,6 +1,7 @@
 # Verify-only Firebase scrypt provider for Keycloak
 [![Maven Central](https://img.shields.io/maven-central/v/net.exoego/keycloak-firebase-scrypt)](https://central.sonatype.com/artifact/net.exoego/keycloak-firebase-scrypt)
 [![codecov](https://codecov.io/gh/exoego/keycloak-firebase-scrypt/graph/badge.svg?token=a0EhBN7vkq)](https://codecov.io/gh/exoego/keycloak-firebase-scrypt)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/exoego/keycloak-firebase-scrypt?utm_source=badge)
 
 A Keycloak password hash provider for users moved from Firebase Authentication.
 
@@ -113,6 +114,24 @@ Give each user a password credential like this:
 
 `check` also runs the integration tests. They start Keycloak with Testcontainers, so they need Docker.
 Pass `-PtestKeycloakVersion=25.0.6` to test another Keycloak version.
+
+## Benchmarks
+
+The JMH benchmarks in `src/jmh` measure a password verification and the scrypt functions behind it.
+[CodSpeed](https://codspeed.io) runs them on every pull request and on `main`, and reports changes in performance.
+
+```sh
+./gradlew jmh
+```
+
+To report results to CodSpeed, the build uses the CodSpeed fork of JMH, a Git submodule in `third-party/codspeed-jvm`.
+It needs JDK 21 and a C compiler. Without the submodule, `./gradlew jmh` uses the upstream JMH.
+
+```sh
+git submodule update --init third-party/codspeed-jvm
+git -C third-party/codspeed-jvm submodule update --init jmh-fork/jmh-core/native-instrument-hooks/instrument-hooks
+codspeed run --mode walltime -- ./gradlew jmh
+```
 
 ## Release
 

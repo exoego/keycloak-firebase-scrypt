@@ -1,0 +1,53 @@
+name: CodSpeed
+
+permissions: {}
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  # Lets CodSpeed run the benchmarks on past commits to build the first history.
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # OIDC authentication with CodSpeed.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Only the JMH fork and its native hooks. A recursive checkout would also clone the examples of codspeed-jvm.
+      - name: Check out the CodSpeed JMH fork
+        run: |
+          git submodule update --init --depth 1 third-party/codspeed-jvm
+          git -C third-party/codspeed-jvm submodule update --init --depth 1 jmh-fork/jmh-core/native-instrument-hooks/instrument-hooks
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # Build outside the measured command, so the report only holds the benchmarks.
+      - name: Build the benchmarks
+        run: ./gradlew jmhJar
+
+      - name: Run the benchmarks
+        uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        with:
+          mode: walltime
+          run: ./gradlew jmh
